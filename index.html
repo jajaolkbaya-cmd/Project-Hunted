@@ -2,7 +2,7 @@
 <html lang="vi"><head><meta charset="utf-8">
 <meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
-<title>Project Hunted</title>
+<title>PH</title>
 <link rel="icon" href="icon.png">
 <link rel="apple-touch-icon" href="icon.png">
 <meta name="claude:search" content="Đêm Trực Cuối là game kinh dị sinh tồn 3D trên điện thoại, 1 Killer đấu 4 Survivor với bot trong bệnh viện bỏ hoang. Người chơi sửa máy phát, cứu đồng đội và thoát qua cổng, hoặc đóng vai kẻ sát nhân. Điều khiển bằng joystick cảm ứng.">
@@ -1298,8 +1298,16 @@ function maps(){const src=[...$('maps').children],ids=[2,1,0,-1],cur=+$('nmap').
   b.className=ids[i]==cur?'on':'';b.onclick=()=>{if(dragged)return;$('nmap').value=ids[i];box.hidden=true;maps()};return b}))}
 function lobby(){net.players=[net.me,...net.conns.map(c=>c.p),...net.bots];net.idx=0;net.conns.forEach((c,i)=>send(c,{t:'lobby',players:net.players,idx:i+1}));ui()}
 function leave(){const p=net.peer;net.peer=null;net.code='';net.conns=[];net.bots=[];net.conn=null;net.players=[];net.on=false;if(p)p.destroy();ui()}
+// ===== Máy chủ trung chuyển (TURN) để chơi khác mạng =====
+const ICE=[
+ {urls:'stun:stun.relay.metered.ca:80'},
+ {urls:'turn:global.relay.metered.ca:80',username:'0ffdb42dfa601251432f135d',credential:'aDzqGG+LkegmrH9G'},
+ {urls:'turn:global.relay.metered.ca:80?transport=tcp',username:'0ffdb42dfa601251432f135d',credential:'aDzqGG+LkegmrH9G'},
+ {urls:'turn:global.relay.metered.ca:443',username:'0ffdb42dfa601251432f135d',credential:'aDzqGG+LkegmrH9G'},
+ {urls:'turns:global.relay.metered.ca:443?transport=tcp',username:'0ffdb42dfa601251432f135d',credential:'aDzqGG+LkegmrH9G'}];
+const peerOpt=()=>({config:{iceServers:ICE}});
 function create(){if(!window.Peer)return note('Không tải được thư viện kết nối. Hãy kiểm tra mạng.');sound();
- const code=String(1000+Math.random()*9000|0),p=new Peer('demtruc-'+code);net.peer=p;net.host=true;net.code=code;net.me={role:'sur',ch:0};lobby();note('Đang kết nối máy chủ...');
+ const code=String(1000+Math.random()*9000|0),p=new Peer('demtruc-'+code,peerOpt());net.peer=p;net.host=true;net.code=code;net.me={role:'sur',ch:0};lobby();note('Đang kết nối máy chủ...');
  p.on('open',()=>note('Phòng đã sẵn sàng. Gửi mã cho bạn bè.'));
  p.on('error',e=>note('Chưa kết nối được máy chủ, bạn bè chưa vào được phòng này.'));
  p.on('connection',c=>{c.on('open',()=>{if(net.conns.length>=4||playing){send(c,{t:'full'});setTimeout(()=>c.close(),500);return}
@@ -1311,9 +1319,10 @@ function create(){if(!window.Peer)return note('Không tải được thư viện
   c.on('close',()=>{net.conns=net.conns.filter(o=>o!=c);if(c.actor)c.actor.net=null;if(!playing)lobby()})})}
 function join(){if(!window.Peer)return note('Không tải được thư viện kết nối. Hãy kiểm tra mạng.');sound();
  const code=$('nin').value.trim();if(!/^\d{4}$/.test(code))return note('Mã phòng gồm 4 chữ số.');
- const p=new Peer();net.peer=p;net.host=false;note('Đang vào phòng...');
+ const p=new Peer(peerOpt());net.peer=p;net.host=false;note('Đang vào phòng...');
  p.on('error',()=>{leave();note('Không tìm thấy phòng hoặc mất kết nối.')});
  p.on('open',()=>{const c=p.connect('demtruc-'+code,{reliable:true,serialization:'json'});net.conn=c;
+  setTimeout(()=>{if(net.peer===p&&!c.open){leave();note('Không kết nối được tới chủ phòng. Kiểm tra mã phòng, hoặc mạng đang chặn (cần TURN).')}},15000);
   c.on('data',m=>{if(m.t=='lobby'){net.code=code;net.players=m.players;net.idx=m.idx;net.me=m.players[m.idx];note('Chờ chủ phòng bắt đầu.');ui()}
    else if(m.t=='full'){leave();note('Phòng đã đầy hoặc đang chơi.')}
    else if(m.t=='start')begin(m);
