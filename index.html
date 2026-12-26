@@ -906,11 +906,12 @@ function frame(now){
  if(me==K){blade.rotation.x=K.cd>1.2?-(K.cd-1.2)*2.5:0;blade.visible=false}
  playCam(dt);
  if((shake-=dt)>0){cam.position.x+=(Math.random()-.5)*shake*.4;cam.position.y+=(Math.random()-.5)*shake*.4}
- if(low&&stripped!=scene)strip();cull();R.render(scene,cam);
+ if(low&&stripped!=scene)strip();cull();if(net.on&&me==K)for(const a of sur)if(a.s<5&&!(a.hide>0)){a.g.visible=a.body.visible=true}R.render(scene,cam);
  X.clearRect(0,0,o.width,o.height);X.font='15px Oswald,sans-serif';X.textAlign='center';X.fillStyle='#fff';
  gens.forEach(g=>g.p<1&&mark(g,'Máy '+(g.p*100|0)+'%'));
  if(powered())gates.forEach(e=>mark(e,e.p>=1?'Lối thoát':'Cổng '+(e.p*100|0)+'%'));
  sur.forEach(a=>{if(a!=me&&a.s<5&&(me!=K||a.s>1||a.reveal>0))mark(a,a.s==4?'Treo!':a.s==2?'Gục':'●')});
+ if(net.on&&me==K){X.fillStyle='#ff5548';sur.forEach(a=>{if(a.s<2&&!(a.hide>0)&&dist(a,K)<16&&sees(K,a))mark(a,'▼',2.3)});X.fillStyle='#fff'}
  if((msg.t-=dt)>0)X.fillText(msg.s,o.width/2,o.height*.2);
  if(K.stun>0&&K.stun<4)mark(K,'✶ Choáng ✶',3);
  if(me==K&&me.carry)hooks.forEach(h=>mark(h,'Móc'));
@@ -1021,7 +1022,8 @@ function join(){if(!window.Peer)return note('Không tải được thư viện k
   c.on('close',()=>{const was=net.on;leave();note('Chủ phòng đã rời.');if(was&&playing)end('Chủ phòng đã rời.')})})}
 function choosePick(role){net.me={role,ch:+$('nchs').value};if(net.host)lobby();else{send(net.conn,{t:'pick',...net.me});ui()}}
 function begin(m){net.on=true;net.snap=null;net.tap={};mapId=m.map;chosen=m.kind;netTeam=m.team;netMe=m.you;$('net').hidden=true;screen(false);
- const real=Math.random;Math.random=rnd(m.seed);try{start(m.you==4?4:m.team[m.you])}finally{Math.random=real;netTeam=netMe=null}}
+ const real=Math.random;Math.random=rnd(m.seed);try{start(m.you==4?4:m.team[m.you])}finally{Math.random=real;netTeam=netMe=null}
+ if(me==K)for(const a of sur)a.body.traverse(n=>{if(n.isSkinnedMesh)n.material.emissive.set(0x6a3a3a)})}
 function hostStart(){if(net.players.length<2)return;
  const all=[{p:net.me},...net.conns,...net.bots.map(p=>({p}))],used=new Set(),team_=[];let slot=0;
  for(const c of all){if(c.p.role=='killer'){c.slot=4;continue}let id=c.p.ch;if(used.has(id))id=SIDS.find(i=>!used.has(i));used.add(id);c.slot=slot;team_[slot++]=id}
