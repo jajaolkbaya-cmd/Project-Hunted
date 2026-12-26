@@ -2,7 +2,7 @@
 <html lang="vi"><head><meta charset="utf-8">
 <meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
-<title>PH</title>
+<title>Đêm Trực Cuối</title>
 <link rel="icon" href="icon.png">
 <link rel="apple-touch-icon" href="icon.png">
 <meta name="claude:search" content="Đêm Trực Cuối là game kinh dị sinh tồn 3D trên điện thoại, 1 Killer đấu 4 Survivor với bot trong bệnh viện bỏ hoang. Người chơi sửa máy phát, cứu đồng đội và thoát qua cổng, hoặc đóng vai kẻ sát nhân. Điều khiển bằng joystick cảm ứng.">
@@ -100,6 +100,7 @@ button{font:inherit;color:var(--ink);background:var(--panel);border:1px solid #c
 const HOSPITAL=["###################","#S.S....#G####...H#","#.###...#......##.#","#S.###..L....###..#","#..#G#.###...#G#..E","#S.......#.#......#","######...#H######.#","#.L.......K....L..#","#.##...#H#...#....#","#......#.#.....####","E..#G#.......#G#..#","#..###..L.######..#","#.......#.........#","#H......#G#.....H.#","###################"];
 const FOREST=["TTTTTTTTTTTTTTTTTTTTTTTTTTT", "T............K.T..........T", "T.T.....T..S.....T.....R..T", "T..##V##....RPR.R..##V##..T", "T..#..L.............L..#..T", "T..#.G....T..H..T....G.#..T", "T.S#P#...............#P#T.T", "T......T.###V#.###...H....T", "T.T..H...#...#...#........T", "T........V.L.....V.T....G.T", "T.....RPR#...#...#..R.....T", "E..H.....##P###.##....T...E", "T.G....R.#.......#.RPR..S.T", "T...T....#.G.#.L.#........T", "T.....T..###V#.###..T..T..T", "T.........................T", "T..#P#..H............#P#..T", "T..#.G.....R.....T...GH#..T", "T..#..L..T...RPR....L..#..T", "T..##V##........H..##V##..T", "T..R....T....G.S..T.....T.T", "T.........................T", "TTTTTTTTTTTTTTTTTTTTTTTTTTT"];
 const REDWOOD=['TTTTTTTTTTTTTTTTTTTTTTTTTTT', 'T............K............T', 'T.S......T.......T......S.T', 'T..##V##...RPR.....##V##..T', 'T..#...T...........#...#..T', 'T..#.G..........R..#.GR...T', 'T.......H...L.....H.......T', 'TT...................T....T', 'T....T....###V###..T...T..T', 'T.......T.#.....#.........T', 'T..#P#....#..G..P.L.......T', 'E........L#.....#.........E', 'T.....R...#.....#....#P#..T', 'T.........###.###.........T', 'T.T.......................T', 'T...R..H..R......T.H...T..T', 'T............H............T', 'T..##V##.T.........##V##..T', 'T..#...#...RPR.....#...#..T', 'T..#.G.............#RG....T', 'T.S.....L...............S.T', 'T..............T..........T', 'TTTTTTTTTTTTTTTTTTTTTTTTTTT'];
+const WOMB=["###############E###############","#.............................#","#..###.V##.T.........###.V##..#","#..#.....#...##P##...#.....#..#","#..#.G...P...........#...G.P..#","#..P.L...#H.........HP...L.#..#","#..#.....#...........#.....#..#","#..##V.###..##P##V#..##V.###..#","#.T...........................#","#....#...H.#...G...#T....#....#","#....#.....#.....H.#.....#....#","#.G..V.#P#.....R.....#P#.V..G.#","#....#.....#.H.....#.....#....#","#....#....T#...K...#.H...#....#","#..............L............T.#","#..###.V##..##P##V#..###.V##..#","#..#.....#...........#.....#..#","#..#.L...PH.........H#...L.P..#","#..P.G...#...........P...G.#..#","#..#.....#...##P##...#.....#..#","#..##V.###.........T.##V.###..#","#.............................#","###############E###############"];
 let M=HOSPITAL,W=19,H=15,mapId=0;
 const C=3,T=THREE,$=id=>document.getElementById(id);
 const NAMES=["Linh, y tá (chữa nhanh)","Khoa, thợ máy (sửa nhanh)","Mai, vận động viên (bứt tốc lâu)","Tuấn, lính cứu hỏa (cứu nhanh)","Người Gác Đêm (kẻ sát nhân)"];
@@ -107,7 +108,8 @@ const ST=["Khỏe","Bị thương","Gục","Bị vác","Bị treo","Đã chết"
 const R=new T.WebGLRenderer({canvas:$('c'),antialias:(()=>{try{return localStorage.getItem('res')!='0'}catch(e){return true}})()});R.setPixelRatio(Math.min(devicePixelRatio,1.5));
 const cam=new T.PerspectiveCamera(65,1,.1,90),o=$('o'),X=o.getContext('2d');
 let rot=false,VW,VH,blade,showcase;
-function size(){rot=innerHeight>innerWidth;VW=rot?innerHeight:innerWidth;VH=rot?innerWidth:innerHeight;const s=$('stage').style;s.width=VW+'px';s.height=VH+'px';s.transform=rot?`translateX(${innerWidth}px) rotate(90deg)`:'none';R.setSize(VW,VH,false);cam.aspect=VW/VH;cam.updateProjectionMatrix();o.width=VW;o.height=VH}
+const PC=matchMedia('(hover:hover) and (pointer:fine)').matches;
+function size(){rot=!PC&&innerHeight>innerWidth;VW=rot?innerHeight:innerWidth;VH=rot?innerWidth:innerHeight;const s=$('stage').style;s.width=VW+'px';s.height=VH+'px';s.transform=rot?`translateX(${innerWidth}px) rotate(90deg)`:'none';R.setSize(VW,VH,false);cam.aspect=VW/VH;cam.updateProjectionMatrix();o.width=VW;o.height=VH}
 const loc=e=>rot?[e.clientY,innerWidth-e.clientX]:[e.clientX,e.clientY];
 addEventListener('resize',size);size();
 let scene,solid,gens,gates,hooks,floors,sur,K,me,playing=false,cy=0,cp=.45,beat=0,pulse=0,crouch=false,joy=null,look=null;
@@ -277,10 +279,10 @@ function dressUp(a){const c=STYLE[a.id];if(!c)return;const[sw,hw]=BODY[a.id],t=a
  for(const[,k]of a.legs){band(.072,.05,leather,-.34,k,1);mesh(box(.11,.025,.02),metal,0,-.34,.07,k)}}
 let netTeam=null,netMe=null;
 function start(choice){
- M=[HOSPITAL,FOREST,REDWOOD][mapId];W=M[0].length;H=M.length;sound();doneGens=0;lampPos=[];lamps=[];trash(scene);scene=new T.Scene();scene.background=new T.Color(0x070a10);scene.fog=new T.FogExp2(0x070a10,.048);
+ M=[HOSPITAL,FOREST,REDWOOD,WOMB][mapId];W=M[0].length;H=M.length;sound();doneGens=0;lampPos=[];lamps=[];trash(scene);scene=new T.Scene();scene.background=new T.Color(0x070a10);scene.fog=new T.FogExp2(0x070a10,.048);
  scene.add(new T.AmbientLight(0x5a678c,.85));const dl=new T.DirectionalLight(0x8899ff,.3);dl.position.set(1,2,.5);scene.add(dl);
  solid=[];gens=[];gates=[];hooks=[];floors=[];const sp=[],walls=[];let kp;
- mesh(box(W*C,1,H*C),new T.MeshPhongMaterial({map:tex(mapId?'#3a3020':'#55645e',x=>{x.strokeStyle=mapId?'#0000':'#1c2421';x.lineWidth=3;for(const a of[0,64])for(const b of[0,64])x.strokeRect(a,b,64,64)},W,H)}),(W-1)*C/2,-.5,(H-1)*C/2);
+ mesh(box(W*C,1,H*C),new T.MeshPhongMaterial({map:tex(mapId==3?'#2b161c':mapId?'#3a3020':'#55645e',x=>{x.strokeStyle=mapId?'#0000':'#1c2421';x.lineWidth=3;for(const a of[0,64])for(const b of[0,64])x.strokeRect(a,b,64,64)},W,H)}),(W-1)*C/2,-.5,(H-1)*C/2);
  M.forEach((row,j)=>[...row].forEach((ch,i)=>{const x=i*C,z=j*C,n=j*W+i,p={x,z};solid[n]='#GETRV'.includes(ch)?1:0;
   if(!solid[n])floors.push(p);
   if(ch=='#'||ch=='V')walls.push(p);
@@ -293,7 +295,7 @@ function start(choice){
  const inst=new T.InstancedMesh(box(C,3.2,C),new T.MeshPhongMaterial({map:tex('#93a197',x=>{x.fillStyle='#3f5f57';x.fillRect(0,80,128,48);x.fillStyle='#c9d2c4';x.fillRect(0,76,128,5);x.fillStyle='#4a0f0c66';x.fillRect(40,30,5,40)})}),walls.length),m4=new T.Matrix4();
  if(mapId){inst.material=new T.MeshPhongMaterial({map:tex('#4a3322',x=>{x.fillStyle='#1d120a';for(let y=0;y<128;y+=21)x.fillRect(0,y,128,4)})})}
  walls.forEach((p,i)=>inst.setMatrixAt(i,m4.makeTranslation(p.x,1.6,p.z)));split(inst);
- if(mapId)forest(walls);
+ if(mapId==3)womb(walls,inst);else if(mapId)forest(walls);
  const at=spawns(kp),ids=netTeam||team(choice);sur=at.s.map((p,i)=>actor(ids[i],p));K=actor(4,at.k);sur.forEach(rebuild);me=netMe!=null?(netMe==4?K:sur[netMe]):choice==4?K:sur[0];dress();
  if(me!=K)K.stun=8;
  me.torch=new T.PointLight(0xdde8ff,1,14);me.torch.position.set(0,2.7,-.7);me.g.add(me.torch);cam.clear();if(me==K){scene.add(cam);blade=grp(cam,.36,-.36,-.65);mesh(box(.03,.45,.14),mat(0xb8c0c8),0,.2,0,blade);mesh(box(.07,.2,.07),mat(0x2a1a10),0,-.1,0,blade);if(kind){blade.clear();weapon(blade,0,0,0);blade.children[0].rotation.x=-.4}}
@@ -448,6 +450,7 @@ function update(a,dt){
   if(a.s<2&&leapWindow(a,a.mx,a.mz))return}
  let l=Math.hypot(a.mx,a.mz);a.moving=l>.1;
  const spd=(a==K?((a.carry?3.9:a.cd>0?2.7:4.9)*KILLERS[kind].spd*(a.rush>0?1.6:a.ghost>0?1.15:1)):a.s==2?.8:a.sprint>0?5.8:a.boost>0?6.3:a.crouch?1.4:a.run?4.4:2.4)*(a.slow>0?.55:1)*(a.slam>0?.15:1),on=l>.1,u=on?spd/Math.max(l,1):0,f=Math.min(1,dt*(a==K?(on?5:7):(on?9:14)));a.vx=(a.vx||0)+(a.mx*u-(a.vx||0))*f;a.vz=(a.vz||0)+(a.mz*u-(a.vz||0))*f;
+ unwedge(a);
  if(free(a.x+a.vx*dt,a.z))a.x+=a.vx*dt;else a.vx=0;if(free(a.x,a.z+a.vz*dt))a.z+=a.vz*dt;else a.vz=0;
  if(on&&!(a.slam>0)&&!(a==K&&(me==K||K.net)))a.yaw=Math.atan2(a.mx,a.mz);
  if(a!=K){if(a.s<2)work(a,dt);if(gates.some(e=>e.p>=1&&dist(a,e)<1.2))a.s=6}
@@ -494,6 +497,52 @@ function forest(){const red=mapId==2,sky=red?0x1c0807:0x140c10;scene.background=
  // mái hiên và xà gỗ của căn nhà
  const wood=mat(0x2e1d12);if(red){const roof=mesh(G('Cone',4.6*C,2.2,4),wood,13*C,4.3,10.5*C);roof.rotation.y=Math.PI/4;roof.material.side=1}else{for(let j=7;j<=14;j+=3.5)mesh(box(9*C,.25,.35),wood,13*C,3.5,j*C);for(const i of[9,13,17])mesh(box(.35,.25,7*C),wood,i*C,3.7,10.5*C)}
  for(const[x,z]of at('L')){mesh(G('Cone',.3,.6,7),new T.MeshBasicMaterial({color:0xff8a30}),x,.3,z)}}
+// ===== Bản đồ Cõi Sinh Thể: ít màu, khối trơn cho dịu mắt =====
+function womb(walls,inst){const sky=0x160c11;scene.background=new T.Color(sky);scene.fog=new T.FogExp2(sky,.034);
+ scene.add(new T.HemisphereLight(0xc9a8ac,0x1c0c12,.35));
+ const at=ch=>M.flatMap((r,j)=>[...r].flatMap((c,i)=>c==ch?[[i*C,j*C]]:[])),d=new T.Object3D(),skin=c=>new T.MeshPhongMaterial({color:c,shininess:14});
+ const many=(geo,color,list,f)=>{const m=new T.InstancedMesh(geo,skin(color),list.length);list.forEach(([x,z],i)=>{d.position.set(x,0,z);d.rotation.set(0,0,0);d.scale.set(1,1,1);f(d,i);d.updateMatrix();m.setMatrixAt(i,d.matrix)});split(m)};
+ // tường mô: một màu trơn, đỉnh bo tròn
+ inst.material.color.set(0x4e2a33);inst.material.map=null;inst.material.needsUpdate=true;
+ many(G('Sphere',1.6,12,8),0x5c323c,walls.map(p=>[p.x,p.z]),(o,i)=>{o.position.y=3.1;o.scale.set(1,.45+(i%3)*.05,1)});
+ // quả tim và các xúc tu
+ // tim đập nhẹ: hai nhịp "thịch thịch"
+ const hearts=at('R').map(([x,z])=>{const h=mesh(G('Sphere',1.45,24,18),skin(0x7a2634),x,2,z);h.scale.set(1,1.35,1);
+  const l=new T.PointLight(0xc04050,1.2,16);l.position.set(x,4.5,z);scene.add(l);
+  h.onBeforeRender=()=>{const t=performance.now()/1000*4.6,k=Math.pow(Math.max(0,Math.sin(t)),8)+.6*Math.pow(Math.max(0,Math.sin(t-1.1)),8);h.scale.set(1+.07*k,1.35*(1+.05*k),1+.07*k);l.intensity=1.1+.9*k};return h});
+ many(G('Cylinder',.08,.55,3.2,8),0x3a1c34,at('T'),(o,i)=>{o.position.y=1.6;o.rotation.set(Math.sin(i*5)*.14,i,Math.cos(i*3)*.14)});
+ for(const[x,z]of at('R')){
+  for(let a=0;a<6;a++){const c=new T.CatmullRomCurve3([[0,3.2,0],[2.2,4.6,0],[5,5.2,0],[8,6.5,0]].map(v=>new T.Vector3(...v)));const m=mesh(new T.TubeGeometry(c,16,.18,6),skin(0x5a1c2a),x,0,z);m.rotation.y=a*1.047}}
+ // vòm xương trên cao, vũng dịch mờ
+ for(const i of[8,22]){const m=mesh(G('Torus',9*C,.3,6,32,Math.PI),skin(0x8c827a),i*C,-18,11*C);m.rotation.y=Math.PI/2}
+ for(const[i,j]of[[9,13],[21,8],[5,12],[25,10],[14,17]]){const m=mesh(G('Circle',1.3,24),new T.MeshBasicMaterial({color:0x4d5224,transparent:true,opacity:.75}),i*C,.03,j*C);m.rotation.x=-Math.PI/2}
+ if(!low)wombGore(hearts,at)}
+// chi tiết máu me, chỉ dựng khi bật chi tiết map cao
+function wombGore(hearts,at){const rnd=i=>Math.abs(Math.sin(i*127.1)*43758.5)%1,d=new T.Object3D(),
+ wet=(c,o={})=>new T.MeshPhongMaterial({color:c,shininess:90,specular:0x66383c,...o});
+ const inst=(geo,m,list)=>{if(!list.length)return;const n=new T.InstancedMesh(geo,m,list.length);list.forEach(([x,y,z,sx,sy,sz,ry=0],i)=>{d.position.set(x,y,z);d.scale.set(sx,sy,sz);d.rotation.set(0,ry,0);d.updateMatrix();n.setMatrixAt(i,d.matrix)});split(n)};
+ const blobs=[],organs=[],veins=[],drips=[],pools=[],bits=[];let k=0;
+ M.forEach((r,j)=>[...r].forEach((c,i)=>{const x=i*C,z=j*C;
+  if(c=='#')for(const[a,b]of[[1,0],[-1,0],[0,1],[0,-1]]){const nb=M[j+b]&&M[j+b][i+a];if(!nb||nb=='#')continue;
+   // mặt tường quay ra lối đi
+   const at_=(u,out)=>[x+a*(C/2+out)-b*u,z+b*(C/2+out)+a*u],ry=Math.atan2(a,b);
+   for(let n=0;n<3;n++){const q=++k,[px,pz]=at_(rnd(q)*2.4-1.2,0),s=.22+rnd(q+9)*.34;(n?blobs:organs).push([px,.3+rnd(q+3)*2.6,pz,s,s*(1+rnd(q+5)),s*.6,ry])}
+   const[vx,vz]=at_(rnd(++k)*2-1,.05);veins.push([vx,0,vz,1,.8+rnd(k+2)*.3,1,ry]);
+   for(let n=0;n<2;n++){const q=++k,[px,pz]=at_(rnd(q)*2.6-1.3,.08),len=.3+rnd(q+1)*1.1;drips.push([px,3.1-len/2,pz,1,len,1])}
+   if(rnd(++k)<.45){const[px,pz]=at_(rnd(k+4)*2-1,.55),s=.35+rnd(k+7)*.55;pools.push([px,.02+rnd(k)*.01,pz,s,1,s*.7,rnd(k+1)*6])}}
+  if(c=='.')for(let n=0;n<3;n++){const q=++k,s=.04+rnd(q+2)*.09;bits.push([x+rnd(q)*2.6-1.3,s*.3,z+rnd(q+1)*2.6-1.3,s,s*.5,s*(1+rnd(q+3))*1.2,q])}}));
+ inst(G('Sphere',1,10,8),wet(0x6a1620),blobs);inst(G('Sphere',1,10,8),wet(0x8a4650),organs);
+ const curve=new T.CatmullRomCurve3([[0,0,.1],[.25,.8,0],[-.2,1.6,.08],[.15,2.4,0],[0,3.2,.05]].map(v=>new T.Vector3(...v)));
+ inst(new T.TubeGeometry(curve,14,.07,5),wet(0x4a0a18),veins);
+ inst(G('Cylinder',.035,.008,1,5),wet(0x8a0610),drips);
+ const flat=new T.CircleGeometry(1,14);flat.rotateX(-Math.PI/2);inst(flat,wet(0x4a0208,{transparent:true,opacity:.88}),pools);
+ inst(G('Sphere',1,6,5),wet(0x561018),bits);
+ // mạch máu bám quanh tim, đập cùng tim
+ for(const h of hearts)for(let n=0;n<9;n++){const q=n*.7,pts=[-1.2,-.6,0,.6,1.2].map((v,i)=>{const w=q+Math.sin(i*2+n)*.22,r=Math.cos(v)*1.48;return new T.Vector3(Math.cos(w)*r,Math.sin(v)*1.48,Math.sin(w)*r)});
+  mesh(new T.TubeGeometry(new T.CatmullRomCurve3(pts),16,.06,5),wet(n%3?0x3a0614:0x2a1038),0,0,0,h)}
+ // giọt máu nhỏ xuống quanh tim
+ for(const[x,z]of at('R'))for(let n=0;n<8;n++){const m=mesh(G('Sphere',.06,6,5),wet(0x8a0610),x+Math.cos(n*2.4)*(1.8+n%3),3,z+Math.sin(n*2.4)*(1.8+n%3));m.scale.y=2;m.frustumCulled=false;
+  m.onBeforeRender=()=>{m.position.y=5-(performance.now()/350+n*1.3)%5}}}
 // ===== AI Survivor =====
 const open_=(n,a)=>{if(!solid[n])return true;const q=obs.find(q=>q.n==n&&q.st<2);if(!q)return false;
  if(a==K)return !K.carry&&(q.win||q.st==1);return q.lock<=0&&(q.win||q.st==1)&&!(a.lastT>0&&a.lastQ==q)};
@@ -507,7 +556,7 @@ function move(a,t){
  if(d[c]<0)return go(a,t);
  for(let i=0;i<6&&d[c]>0;i++){const n=[1,-1,W,-W].map(k=>c+k).find(n=>d[n]==d[c]-1);if(n==null)break;c=n;
   const p={x:c%W*C,z:(c/W|0)*C},q=solid[c]&&obs.find(q=>q.n==c);
-  if(q){if(i)break;if(a.s<2&&reach(a)==q&&Math.abs(side(a,q))<.9)return interact(a);
+  if(q){if(i)break;if(a==K&&!q.win&&q.st==1&&dist(a,q)<2.6){a.brk={q,t:KILLERS[kind].brk,d:KILLERS[kind].brk};beep(120,.2,.4,'square');return}if(a.s<2&&reach(a)==q&&Math.abs(side(a,q))<.9)return interact(a);
    const e=Math.sign(along(a,q))*1.6;return steer(a,q.ax=='x'?{x:q.x+e,z:q.z}:{x:q.x,z:q.z+e})}
   if(i&&!clear(a,p))break;aim=p}
  steer(a,aim||t)}
@@ -584,11 +633,17 @@ function setup(walls){chain=null;fx=[];obs=[];bits=[];blood=[];shake=0;const woo
  add(true,mapId?20:5);add(false,mapId?20:6)}
 const along=(a,q)=>a[q.ax]-q[q.ax],side=(a,q)=>a[q.ax=='x'?'z':'x']-q[q.ax=='x'?'z':'x'];
 const reach=a=>obs.find(q=>q.st<2&&(a==K||q.lock<=0)&&Math.abs(along(a,q))<2.6&&Math.abs(side(a,q))<1.3);
+// hất khỏi pallet tới chỗ trống: ưu tiên cùng phía, không bao giờ vào đá hay tường
+function palletPush(u,q){const s0=along(u,q)<0?-1:1,o=side(u,q),other=q.ax=='x'?'z':'x';
+ for(const s of[s0,-s0])for(const d of[2,1.7,2.3])for(const k of[o,o*.5,0,.4,-.4,.8,-.8]){const p={};p[q.ax]=q[q.ax]+s*d;p[other]=q[other]+k;if(free(p.x,p.z)){u.x=p.x;u.z=p.z;return}}
+ unwedge(u)}
+// lỡ kẹt trong vật cản thì dời ra điểm trống gần nhất
+function unwedge(a){if(free(a.x,a.z))return;for(let r=.2;r<=6;r+=.2)for(let i=0;i<16;i++){const x=a.x+Math.cos(i*Math.PI/8)*r,z=a.z+Math.sin(i*Math.PI/8)*r;if(free(x,z)){a.x=x;a.z=z;return}}}
 function action(a){if(a.v||a.brk||a.stun>0||a.vcd>0||a.carry||a.s>(a==K?0:1))return;const q=reach(a);if(!q)return;
  const type=q.win||(a!=K&&q.st==1)?'VAULT':a==K?(q.st==1?'BREAK PALLET':null):'DROP PALLET';return type&&{q,type}}
 function interact(a){const c=action(a);if(!c)return;const q=c.q;
  if(c.type=='DROP PALLET'){q.st=1;solid[q.n]=1;q.a=-.5;a.vcd=.6;a.slam=.6;a.yaw=Math.atan2(q.x-a.x,q.z-a.z);shake=Math.max(shake,dist(me,q)<8?.3:0);noise(.4,.9,250);beep(90,.3,.5,'square',.2);
-  for(const u of[...sur,K])if(u.s<5&&Math.abs(along(u,q))<1.95&&Math.abs(side(u,q))<1.5){u[q.ax]=q[q.ax]+(along(u,q)<0?-2:2);if(u==K){K.stun=KILLERS[kind].stun+(a.id==5?.7:0);K.cd=0;shake=.7;beep(520,.6,.4,'sine');beep(390,.8,.3,'sine',.15)}}}
+  for(const u of[...sur,K])if(u.s<5&&Math.abs(along(u,q))<1.95&&Math.abs(side(u,q))<1.5){palletPush(u,q);if(u==K){K.stun=KILLERS[kind].stun+(a.id==5?.7:0);K.cd=0;shake=.7;beep(520,.6,.4,'sine');beep(390,.8,.3,'sine',.15)}}}
  else if(c.type=='BREAK PALLET'){a.brk={q,t:KILLERS[kind].brk,d:KILLERS[kind].brk};beep(120,.2,.4,'square')}
  else{const d=along(a,q)<0?1:-1,fast=a!=K&&a.moving&&(a.run||a.boost>0)&&a.s==0,dur=a==K?1.7:fast?.55:a.moving&&!a.crouch?.9:1.4;
   const at=k=>q.ax=='x'?{x:q.x+k*d,z:q.z}:{x:q.x,z:q.z+k*d};
@@ -1257,15 +1312,15 @@ $('enter').onclick=()=>screen('role');
 $('asSur').onclick=()=>{if(role==4||role==null)role=0;chosen=-1;kcards.forEach((b,j)=>b.classList.toggle('on',j==0));screen('pick');choose(role,[...$('pick').children].find(b=>b.dataset.r==role))};
 $('asHunt').onclick=()=>{role=4;screen('pick')};
 let mapPick=2;
-[[2,'Rừng Đỏ','Lều sát nhân giữa rừng lá đỏ, nhiều pallet'],[1,'The Forest','Rừng tối, căn nhà lớn ở trung tâm'],[0,'Bệnh viện bỏ hoang','Hành lang hẹp, dễ bị dồn góc'],[-1,'Ngẫu nhiên','Để Thực Thể chọn cho bạn']].forEach(([id,n,d])=>{
- const b=document.createElement('button'),c=document.createElement('canvas'),x=c.getContext('2d'),map=[HOSPITAL,FOREST,REDWOOD][id];c.width=108;c.height=92;
- if(map){const u=Math.min(108/map[0].length,92/map.length);map.forEach((r,j)=>[...r].forEach((ch,i)=>{x.fillStyle={'#':'#8a7a60',T:id==2?'#6a2014':'#2c4a30',R:'#666',G:'#e8c020',E:'#4c8',P:'#c80',V:'#6ae'}[ch]||'#161a20';x.fillRect(i*u,j*u,u,u)}))}
+[[3,'Cõi Sinh Thể','Mê cung mô sống quanh quả tim khổng lồ'],[2,'Rừng Đỏ','Lều sát nhân giữa rừng lá đỏ, nhiều pallet'],[1,'The Forest','Rừng tối, căn nhà lớn ở trung tâm'],[0,'Bệnh viện bỏ hoang','Hành lang hẹp, dễ bị dồn góc'],[-1,'Ngẫu nhiên','Để Thực Thể chọn cho bạn']].forEach(([id,n,d])=>{
+ const b=document.createElement('button'),c=document.createElement('canvas'),x=c.getContext('2d'),map=[HOSPITAL,FOREST,REDWOOD,WOMB][id];c.width=108;c.height=92;
+ if(map){const u=Math.min(108/map[0].length,92/map.length);map.forEach((r,j)=>[...r].forEach((ch,i)=>{x.fillStyle={'#':id==3?'#7a4450':'#8a7a60',T:id==2?'#6a2014':'#2c4a30',R:'#666',G:'#e8c020',E:'#4c8',P:'#c80',V:'#6ae'}[ch]||'#161a20';x.fillRect(i*u,j*u,u,u)}))}
  else{x.fillStyle='#ccc';x.font='60px serif';x.textAlign='center';x.fillText('?',54,68)}
  const t=document.createElement('b'),m=document.createElement('small');t.textContent=n;m.textContent=d;b.append(c,t,m);
  b.onclick=()=>{mapPick=id;for(const e of $('maps').children)e.classList.toggle('on',e==b)};$('maps').append(b)});
 $('maps').children[0].onclick();
 $('back').onclick=()=>screen(page=='map'?'pick':page=='pick'?'role':false);
-$('go').onclick=()=>{if(page=='pick')screen('map');else{mapId=mapPick<0?Math.random()*3|0:mapPick;screen(false);start(role)}};
+$('go').onclick=()=>{if(page=='pick')screen('map');else{mapId=mapPick<0?Math.random()*4|0:mapPick;screen(false);start(role)}};
 for(const id of['klist','pick','net','picks']){const l=$(id);let d=null;
  l.onpointerdown=e=>{e.stopPropagation();d={y:loc(e)[1],s:l.scrollTop};dragged=false};
  l.onpointermove=e=>{if(!d)return;const m=loc(e)[1]-d.y;if(Math.abs(m)>8)dragged=true;if(dragged)l.scrollTop=d.s-m};
@@ -1292,7 +1347,7 @@ function picks(){const k=net.me.role=='killer',box=$('picks');
  const list=k?kcards.map((c,i)=>[c,i-1]):[...$('pick').children].map(c=>[c,+c.dataset.r]),cur=k?+$('nchk').value:net.me.ch;
  box.classList.toggle('k',k);box.style.maxHeight=Math.max(120,Math.round(VH*.42))+'px';const top=box.scrollTop;box.replaceChildren(...list.map(([src,v])=>{const b=document.createElement('button');b.innerHTML=src.innerHTML;
   b.className=v==cur?'on':'';b.onclick=()=>{if(dragged)return;$(k?'nchk':'nchs').value=v;choosePick(k?'killer':'sur')};return b}));box.scrollTop=top}
-function maps(){const src=[...$('maps').children],ids=[2,1,0,-1],cur=+$('nmap').value,box=$('nmp');
+function maps(){const src=[...$('maps').children],ids=[3,2,1,0,-1],cur=+$('nmap').value,box=$('nmp');
  $('nmbtn').textContent=tr('Bản đồ: ')+src[ids.indexOf(cur)].querySelector('b').textContent+(box.hidden?' ▼':' ▲');
  box.replaceChildren(...src.map((o,i)=>{const b=document.createElement('button');b.innerHTML=o.innerHTML;const c=b.querySelector('canvas');c.getContext('2d').drawImage(o.querySelector('canvas'),0,0);
   b.className=ids[i]==cur?'on':'';b.onclick=()=>{if(dragged)return;$('nmap').value=ids[i];box.hidden=true;maps()};return b}))}
@@ -1338,7 +1393,7 @@ function hostStart(){if(net.players.length<2)return;
  for(const c of all){if(c.p.role=='killer'){c.slot=4;continue}let id=c.p.ch;if(used.has(id))id=SIDS.find(i=>!used.has(i));used.add(id);c.slot=slot;team_[slot++]=id}
  while(slot<4){const free_=SIDS.filter(i=>!used.has(i)),id=free_[Math.random()*free_.length|0];used.add(id);team_[slot++]=id}
  const kp=all.find(c=>c.p.role=='killer'),kk=kp&&!kp.p.bot?kp.p.k??+$('nchk').value:+$('nchk').value;
-  const m={t:'start',seed:Math.random()*1e9|0,map:+$('nmap').value<0?Math.random()*3|0:+$('nmap').value,kind:kk<0?Math.random()*KILLERS.length|0:kk,team:team_};
+  const m={t:'start',seed:Math.random()*1e9|0,map:+$('nmap').value<0?Math.random()*4|0:+$('nmap').value,kind:kk<0?Math.random()*KILLERS.length|0:kk,team:team_};
  net.conns.forEach(c=>{c.input=null;send(c,{...m,you:c.slot})});begin({...m,you:all[0].slot});
  net.conns.forEach(c=>{c.actor=c.slot==4?K:sur[c.slot];c.actor.net=c})}
 // chủ phòng: áp thao tác của khách vào nhân vật của họ
@@ -1380,9 +1435,9 @@ $('nbot').onclick=()=>addBot('sur');$('nbotk').onclick=()=>addBot('killer');
 $('nrk').onclick=()=>choosePick('killer');$('nrs').onclick=()=>choosePick('sur');$('nchs').onchange=()=>choosePick('sur');
 for(const i of SIDS)$('nchs').add(new Option(NAMES[i],i));
 [['Ngẫu nhiên',-1],...KILLERS.map((k,i)=>[k.n,i])].forEach(([n,v])=>$('nchk').add(new Option(n,v)));
-[['Rừng Đỏ',2],['The Forest',1],['Bệnh viện bỏ hoang',0],['Ngẫu nhiên',-1]].forEach(([n,v])=>$('nmap').add(new Option(n,v)));
+[['Cõi Sinh Thể',3],['Rừng Đỏ',2],['The Forest',1],['Bệnh viện bỏ hoang',0],['Ngẫu nhiên',-1]].forEach(([n,v])=>$('nmap').add(new Option(n,v)));
 // ===== Ngôn ngữ (mặc định tiếng Anh) =====
-const EN=[["Dính chất nhầy, bị làm chậm!","Hit by slime, you are slowed!"],["Trúng mục tiêu!","Target hit!"],["Bắn nhầy","Slime"],["Thu hồi","Recall"],["Hãy quay mặt về phía camera","Face a camera first"],["Đã hết camera","Out of cameras"],["Thoát","Exit"],["Đã gỡ camera","Camera removed"],["Gỡ cam","Remove cam"],["The Stalker (bắn camera theo dõi)","The Stalker (spy camera)"],["Hãy ngắm vào tường","Aim at a wall"],["Xem cam","View cam"],["Bản đồ: ","Map: "],["Sửa máy phát và chạy thoát","Fix generators and escape"],["Săn lùng cả 4 người","Hunt all 4 survivors"],["Mất tín hiệu từ chủ phòng. Chủ phòng cần giữ game trên màn hình.","No signal from host. The host must keep the game on screen."],["+ Mời bot Survivor","+ Invite Survivor bot"],["+ Mời bot Killer","+ Invite Killer bot"],["Phòng đã sẵn sàng. Gửi mã cho bạn bè.","Room is ready. Share the code with friends."],["Chưa kết nối được máy chủ, bạn bè chưa vào được phòng này.","Cannot reach the server yet, friends cannot join this room."],["Đang kết nối máy chủ...","Connecting to server..."],["Trống","Empty"],["Không tải được thư viện kết nối. Hãy kiểm tra mạng.", "Could not load the connection library. Check your network."], ["Không tạo được phòng, hãy thử lại.", "Could not create a room, try again."], ["Không tìm thấy phòng hoặc mất kết nối.", "Room not found or connection lost."], ["Phòng đã đầy hoặc đang chơi.", "Room is full or already playing."], ["Chờ chủ phòng bắt đầu.", "Waiting for the host to start."], ["Chủ phòng đã rời.", "The host left."], ["Mã phòng gồm 4 chữ số.", "The room code has 4 digits."], ["Trận đấu kết thúc. Killer hạ được ", "Match over. Killer eliminated "], ["Đang tạo phòng...", "Creating room..."], ["Đang vào phòng...", "Joining room..."], ["Chơi online", "Online play"], ["Tạo phòng", "Create room"], ["Vào phòng", "Join room"], ["Mã phòng", "Room code"], ["Chơi Killer", "Play Killer"], ["Chơi Survivor", "Play Survivor"], ["Bắt đầu", "Start"], ["Rời / Đóng", "Leave / Close"],["Độ phân giải","Resolution"],["Chi tiết model","Model detail"],["Trung bình","Medium"],["mỗi trận một Killer", "a different Killer each match"], ["mỗi trận một Killer", "a different Killer each match"], ["Sửa 5 máy phát, mở cổng và chạy thoát. Kéo bên trái để đi, vuốt bên phải để nhìn, giữ “Tương tác” để sửa hoặc cứu.", "Repair 5 generators, open a gate and escape. Drag on the left to move, swipe on the right to look, hold “Interact” to repair or rescue."], ["Trang vừa bị tải lại giữa trận (thường do máy thiếu bộ nhớ). Hãy thử đồ họa Thấp và đóng bớt tab khác.", "The page reloaded during a match (usually low memory). Try Low graphics and close other tabs."], ["Không có đồng đội gục hoặc bị treo gần đây", "No downed or hooked teammate nearby"], ["Lều sát nhân giữa rừng lá đỏ, nhiều pallet", "Killer’s shack in a red forest, many pallets"], ["Killer phải ở gần và trong tầm nhìn", "Killer must be close and in sight"], ["Rừng tối, căn nhà lớn ở trung tâm", "Dark forest with a large central house"], ["Ngẫu nhiên (mỗi trận một Killer)", "Random (a different Killer each match)"], ["Chỉ dùng khi bị thương hoặc gục", "Only usable when injured or down"], ["Đập tường! Killer choáng 3 giây", "Wall slam! Killer stunned for 3 seconds"], ["phóng viên (hồi kỹ năng nhanh)", "reporter (fast cooldown)"], ["võ sinh (đấm văng, giải vây)", "martial artist (knockback punch)"], ["Killer phải ở gần phía trước", "Killer must be close in front"], ["Cổng đã có điện, thoát ngay!", "The gates are powered, escape now!"], ["Hành lang hẹp, dễ bị dồn góc", "Narrow corridors, easy to get cornered"], ["vận động viên (bứt tốc lâu)", "athlete (long sprint)"], ["Sửa máy phát và chạy thoát", "Repair generators and escape"], ["Bạn đã thoát. Chiến thắng!", "You escaped. Victory!"], ["lính cứu hỏa (cứu nhanh)", "firefighter (fast rescue)"], ["cậu bé (lướt định hướng)", "kid (aimed dash)"], [" Bấm “PLAY” để chơi lại.", " Press “PLAY” to play again."], ["Để Thực Thể chọn cho bạn", "Let the Entity choose for you"], ["sinh viên (vault nhanh)", "student (fast vault)"], ["đầu bếp (chảy máu chậm)", "chef (slow bleeding)"], ["Không có ai cần sơ cứu", "No one needs first aid"], ["Bạn đã chết. Thất bại.", "You died. Defeat."], ["Hãy đứng gần máy phát", "Stand near a generator"], ["thợ máy (sửa nhanh)", "mechanic (fast repair)"], ["bảo vệ (choáng lâu)", "guard (longer stun)"], ["Săn lùng cả 4 người", "Hunt all 4 survivors"], ["Phải đứng gần tường", "Stand near a wall"], ["đấm văng, giải vây", "knockback punch"], ["Thủ Từ Chuông Đồng", "Bronze Bell Keeper"], ["bật tường như bida", "billiard-style wall bounce"], ["Bệnh viện bỏ hoang", "Abandoned Hospital"], ["y tá (chữa nhanh)", "nurse (fast healing)"], ["hồi kỹ năng nhanh", "fast cooldown"], ["kỹ năng tàng hình", "invisibility skill"], ["lướt định hướng", "aimed dash"], ["nhanh, tầm ngắn", "fast, short reach"], ["Tôi chơi Killer", "Play as Killer"], ["quăng xích móc", "throws hooked chains"], ["Đêm Trực Cuối", "The Last Night Shift"], ["Người Gác Đêm", "Night Warden"], ["chảy máu chậm", "slow bleeding"], ["vận động viên", "athlete"], [" Bạn hạ được ", " You eliminated "], ["Heal đồng đội", "Heal teammate"], ["lính cứu hỏa", "firefighter"], ["chậm, tầm xa", "slow, long reach"], ["Chiến thắng!", "Victory!"], ["kẻ sát nhân", "killer"], ["bứt tốc lâu", "long sprint"], ["vault nhanh", "fast vault"], ["Gã Khổng Lồ", "The Giant"], ["Dịch chuyển", "Teleport"], ["chữa nhanh", "fast healing"], ["choáng lâu", "longer stun"], ["phóng viên", "reporter"], ["Đánh / Vác", "Attack / Carry"], ["Xông quyền", "Rush punch"], ["Lướt nhanh", "Quick dash"], ["Ngẫu nhiên", "Random"], ["sửa nhanh", "fast repair"], ["cứu nhanh", "fast rescue"], ["sinh viên", "student"], ["Bị thương", "Injured"], ["Tương tác", "Interact"], ["Cứu từ xa", "Remote rescue"], ["Gượng dậy", "Get up"], ["Đèn flash", "Flashlight"], ["Tàng hình", "Vanish"], ["Bật tường", "Wall bounce"], ["Lối thoát", "Exit"], ["Thất bại.", "Defeat."], ["Y Tá Câm", "Silent Nurse"], ["Đã thoát", "Escaped"], ["Khiên đỡ", "Shield"], ["Xích hồn", "Soul chain"], ["Máy phát", "Generators"], ["Cân bằng", "Balanced"], ["Vào game", "Start game"], ["Ngôn ngữ", "Language"], ["Quay lại", "Back"], ["thợ máy", "mechanic"], ["đầu bếp", "chef"], ["võ sinh", "martial artist"], ["Bóng Ma", "The Phantom"], ["Bị treo", "Hooked"], ["Đã chết", "Dead"], ["Quá tải", "Overload"], ["Bứt tốc", "Sprint"], ["Lao tới", "Lunge"], ["Dậm đất", "Ground slam"], ["Kỹ năng", "Skill"], ["Cài đặt", "Settings"], ["Rừng Đỏ", "Red Forest"], ["Hồi máu", "Heal"], ["bảo vệ", "guard"], ["cậu bé", "kid"], ["Cơ Thủ", "The Hustler"], ["Bị vác", "Carried"], ["Sơ cứu", "First aid"], ["Ẩn nấp", "Hide"], ["Choáng", "Stunned"], ["Đồ họa", "Graphics"], ["nurse", "nurse"], ["Đồ Tể", "The Butcher"], ["Cổng ", "Gate "], ["y tá", "nurse"], ["Khỏe", "Healthy"], ["Dừng", "Stop"], ["Chạy", "Run"], ["Máy ", "Generator "], ["Treo", "Hook"], ["Đứng", "Stand"], ["Hòa.", "Draw."], ["Tiếp", "Next"], ["Thấp", "Low"], ["Gục", "Down"], ["Móc", "Hook"], ["Cúi", "Crouch"], ["Cao", "High"], ["Hủy", "Cancel"]];
+const EN=[["Dính chất nhầy, bị làm chậm!","Hit by slime, you are slowed!"],["Trúng mục tiêu!","Target hit!"],["Bắn nhầy","Slime"],["Thu hồi","Recall"],["Hãy quay mặt về phía camera","Face a camera first"],["Đã hết camera","Out of cameras"],["Thoát","Exit"],["Đã gỡ camera","Camera removed"],["Gỡ cam","Remove cam"],["The Stalker (bắn camera theo dõi)","The Stalker (spy camera)"],["Hãy ngắm vào tường","Aim at a wall"],["Xem cam","View cam"],["Bản đồ: ","Map: "],["Sửa máy phát và chạy thoát","Fix generators and escape"],["Săn lùng cả 4 người","Hunt all 4 survivors"],["Mất tín hiệu từ chủ phòng. Chủ phòng cần giữ game trên màn hình.","No signal from host. The host must keep the game on screen."],["+ Mời bot Survivor","+ Invite Survivor bot"],["+ Mời bot Killer","+ Invite Killer bot"],["Phòng đã sẵn sàng. Gửi mã cho bạn bè.","Room is ready. Share the code with friends."],["Chưa kết nối được máy chủ, bạn bè chưa vào được phòng này.","Cannot reach the server yet, friends cannot join this room."],["Đang kết nối máy chủ...","Connecting to server..."],["Trống","Empty"],["Không tải được thư viện kết nối. Hãy kiểm tra mạng.", "Could not load the connection library. Check your network."], ["Không tạo được phòng, hãy thử lại.", "Could not create a room, try again."], ["Không tìm thấy phòng hoặc mất kết nối.", "Room not found or connection lost."], ["Phòng đã đầy hoặc đang chơi.", "Room is full or already playing."], ["Chờ chủ phòng bắt đầu.", "Waiting for the host to start."], ["Chủ phòng đã rời.", "The host left."], ["Mã phòng gồm 4 chữ số.", "The room code has 4 digits."], ["Trận đấu kết thúc. Killer hạ được ", "Match over. Killer eliminated "], ["Đang tạo phòng...", "Creating room..."], ["Đang vào phòng...", "Joining room..."], ["Chơi online", "Online play"], ["Tạo phòng", "Create room"], ["Vào phòng", "Join room"], ["Mã phòng", "Room code"], ["Chơi Killer", "Play Killer"], ["Chơi Survivor", "Play Survivor"], ["Bắt đầu", "Start"], ["Rời / Đóng", "Leave / Close"],["Độ phân giải","Resolution"],["Chi tiết model","Model detail"],["Trung bình","Medium"],["mỗi trận một Killer", "a different Killer each match"], ["mỗi trận một Killer", "a different Killer each match"], ["Sửa 5 máy phát, mở cổng và chạy thoát. Kéo bên trái để đi, vuốt bên phải để nhìn, giữ “Tương tác” để sửa hoặc cứu.", "Repair 5 generators, open a gate and escape. Drag on the left to move, swipe on the right to look, hold “Interact” to repair or rescue."], ["Trang vừa bị tải lại giữa trận (thường do máy thiếu bộ nhớ). Hãy thử đồ họa Thấp và đóng bớt tab khác.", "The page reloaded during a match (usually low memory). Try Low graphics and close other tabs."], ["Không có đồng đội gục hoặc bị treo gần đây", "No downed or hooked teammate nearby"], ["Lều sát nhân giữa rừng lá đỏ, nhiều pallet", "Killer’s shack in a red forest, many pallets"], ["Killer phải ở gần và trong tầm nhìn", "Killer must be close and in sight"], ["Rừng tối, căn nhà lớn ở trung tâm", "Dark forest with a large central house"], ["Ngẫu nhiên (mỗi trận một Killer)", "Random (a different Killer each match)"], ["Chỉ dùng khi bị thương hoặc gục", "Only usable when injured or down"], ["Đập tường! Killer choáng 3 giây", "Wall slam! Killer stunned for 3 seconds"], ["phóng viên (hồi kỹ năng nhanh)", "reporter (fast cooldown)"], ["võ sinh (đấm văng, giải vây)", "martial artist (knockback punch)"], ["Killer phải ở gần phía trước", "Killer must be close in front"], ["Cổng đã có điện, thoát ngay!", "The gates are powered, escape now!"], ["Hành lang hẹp, dễ bị dồn góc", "Narrow corridors, easy to get cornered"], ["vận động viên (bứt tốc lâu)", "athlete (long sprint)"], ["Sửa máy phát và chạy thoát", "Repair generators and escape"], ["Bạn đã thoát. Chiến thắng!", "You escaped. Victory!"], ["lính cứu hỏa (cứu nhanh)", "firefighter (fast rescue)"], ["cậu bé (lướt định hướng)", "kid (aimed dash)"], [" Bấm “PLAY” để chơi lại.", " Press “PLAY” to play again."], ["Để Thực Thể chọn cho bạn", "Let the Entity choose for you"], ["sinh viên (vault nhanh)", "student (fast vault)"], ["đầu bếp (chảy máu chậm)", "chef (slow bleeding)"], ["Không có ai cần sơ cứu", "No one needs first aid"], ["Bạn đã chết. Thất bại.", "You died. Defeat."], ["Hãy đứng gần máy phát", "Stand near a generator"], ["thợ máy (sửa nhanh)", "mechanic (fast repair)"], ["bảo vệ (choáng lâu)", "guard (longer stun)"], ["Săn lùng cả 4 người", "Hunt all 4 survivors"], ["Phải đứng gần tường", "Stand near a wall"], ["đấm văng, giải vây", "knockback punch"], ["Thủ Từ Chuông Đồng", "Bronze Bell Keeper"], ["bật tường như bida", "billiard-style wall bounce"], ["Bệnh viện bỏ hoang", "Abandoned Hospital"], ["y tá (chữa nhanh)", "nurse (fast healing)"], ["hồi kỹ năng nhanh", "fast cooldown"], ["kỹ năng tàng hình", "invisibility skill"], ["lướt định hướng", "aimed dash"], ["nhanh, tầm ngắn", "fast, short reach"], ["Tôi chơi Killer", "Play as Killer"], ["quăng xích móc", "throws hooked chains"], ["Đêm Trực Cuối", "The Last Night Shift"], ["Người Gác Đêm", "Night Warden"], ["chảy máu chậm", "slow bleeding"], ["vận động viên", "athlete"], [" Bạn hạ được ", " You eliminated "], ["Heal đồng đội", "Heal teammate"], ["lính cứu hỏa", "firefighter"], ["chậm, tầm xa", "slow, long reach"], ["Chiến thắng!", "Victory!"], ["kẻ sát nhân", "killer"], ["bứt tốc lâu", "long sprint"], ["vault nhanh", "fast vault"], ["Gã Khổng Lồ", "The Giant"], ["Dịch chuyển", "Teleport"], ["chữa nhanh", "fast healing"], ["choáng lâu", "longer stun"], ["phóng viên", "reporter"], ["Đánh / Vác", "Attack / Carry"], ["Xông quyền", "Rush punch"], ["Lướt nhanh", "Quick dash"], ["Ngẫu nhiên", "Random"], ["sửa nhanh", "fast repair"], ["cứu nhanh", "fast rescue"], ["sinh viên", "student"], ["Bị thương", "Injured"], ["Tương tác", "Interact"], ["Cứu từ xa", "Remote rescue"], ["Gượng dậy", "Get up"], ["Đèn flash", "Flashlight"], ["Tàng hình", "Vanish"], ["Bật tường", "Wall bounce"], ["Lối thoát", "Exit"], ["Thất bại.", "Defeat."], ["Y Tá Câm", "Silent Nurse"], ["Đã thoát", "Escaped"], ["Khiên đỡ", "Shield"], ["Xích hồn", "Soul chain"], ["Máy phát", "Generators"], ["Cân bằng", "Balanced"], ["Vào game", "Start game"], ["Ngôn ngữ", "Language"], ["Quay lại", "Back"], ["thợ máy", "mechanic"], ["đầu bếp", "chef"], ["võ sinh", "martial artist"], ["Bóng Ma", "The Phantom"], ["Bị treo", "Hooked"], ["Đã chết", "Dead"], ["Quá tải", "Overload"], ["Bứt tốc", "Sprint"], ["Lao tới", "Lunge"], ["Dậm đất", "Ground slam"], ["Kỹ năng", "Skill"], ["Cài đặt", "Settings"], ["Rừng Đỏ", "Red Forest"], ["Cõi Sinh Thể", "The Womb"], ["Mê cung mô sống quanh quả tim khổng lồ", "A living maze around a giant heart"], ["Hồi máu", "Heal"], ["bảo vệ", "guard"], ["cậu bé", "kid"], ["Cơ Thủ", "The Hustler"], ["Bị vác", "Carried"], ["Sơ cứu", "First aid"], ["Ẩn nấp", "Hide"], ["Choáng", "Stunned"], ["Đồ họa", "Graphics"], ["nurse", "nurse"], ["Đồ Tể", "The Butcher"], ["Cổng ", "Gate "], ["y tá", "nurse"], ["Khỏe", "Healthy"], ["Dừng", "Stop"], ["Chạy", "Run"], ["Máy ", "Generator "], ["Treo", "Hook"], ["Đứng", "Stand"], ["Hòa.", "Draw."], ["Tiếp", "Next"], ["Thấp", "Low"], ["Gục", "Down"], ["Móc", "Hook"], ["Cúi", "Crouch"], ["Cao", "High"], ["Hủy", "Cancel"]];
 let lang='en';try{if(localStorage.getItem('lang')=='vi')lang='vi'}catch(e){}
 const tr=s=>{if(lang=='vi')return s;s=String(s);for(const[a,b]of EN)if(s.includes(a))s=s.split(a).join(b);return s};
 const fill=X.fillText.bind(X);X.fillText=(t,...a)=>fill(tr(t),...a);
@@ -1398,4 +1453,49 @@ const toast=t=>{const n=document.createElement('div');n.textContent=t;n.style.cs
 $('fs').onclick=()=>{const d=document,e=d.documentElement;if(d.fullscreenElement||d.webkitFullscreenElement)return(d.exitFullscreen||d.webkitExitFullscreen).call(d);
  const go=e.requestFullscreen||e.webkitRequestFullscreen,fail=()=>toast(tr('Trình duyệt này không cho toàn màn hình. Trên iPhone: Chia sẻ → Thêm vào MH chính, rồi mở game từ biểu tượng.'));
  if(!go)return fail();Promise.resolve(go.call(e,{navigationUI:'hide'})).catch(fail)};
-</script></body></html>
+</script><script>
+// Điều khiển bàn phím + chuột (chỉ bật trên PC)
+if(PC){
+const KEYS={KeyE:'use',KeyQ:'skill',KeyR:'heal',KeyT:'mate',KeyF:'ctx',Space:'ctx',KeyC:'crouch',KeyV:'camv',KeyG:'goo',KeyZ:'recall',KeyH:'rmcam'},
+ MOVE={KeyW:[0,1],ArrowUp:[0,1],KeyS:[0,-1],ArrowDown:[0,-1],KeyA:[-1,0],ArrowLeft:[-1,0],KeyD:[1,0],ArrowRight:[1,0]},down=new Set();
+const css=document.createElement('style');
+css.textContent=`#pad button,#cancel{opacity:0!important;pointer-events:none!important}
+#keys{position:absolute;right:10px;top:64px;z-index:5;pointer-events:none;background:#0009;color:#fff;border-radius:8px;padding:6px 10px;font:12px/1.9 sans-serif;text-align:right}
+#keys b{display:inline-block;min-width:22px;margin-left:8px;border:1px solid #fff8;border-radius:4px;text-align:center;line-height:1.5;padding:0 4px}`;
+document.head.append(css);
+const box=document.createElement('div');box.id='keys';box.hidden=true;$('stage').append(box);
+const LIST=[['use','Chuột trái / E'],['skill','Chuột phải / Q'],['heal','R'],['mate','T'],['ctx','F / Space'],['crouch','C'],['camv','V'],['goo','G'],['recall','Z'],['rmcam','H']];
+let last='';
+setInterval(()=>{box.hidden=!playing||$('pad').hidden;if(box.hidden)return;
+ let h='<div>Di chuyển<b>WASD</b></div><div>Nhìn<b>Chuột</b></div>';
+ for(const[id,k]of LIST)if(can(id))h+=`<div>${$(id).textContent}<b>${k}</b></div>`;
+ if(can('skill'))h+='<div>Hủy ngắm<b>X</b></div>';
+ h+='<div>Thả chuột<b>Esc</b></div>';
+ if(h!=last)box.innerHTML=last=h},200);
+const can=id=>playing&&!$('pad').hidden&&getComputedStyle($(id)).visibility=='visible';
+const press=id=>{if(!can(id))return;held[id]=tap[id]=true;if(id=='skill')overCancel=false};
+const release=id=>held[id]=false;
+function pcKeys(){let x=0,y=0;for(const k of down){x+=MOVE[k][0];y+=MOVE[k][1]}
+ const l=Math.hypot(x,y);if(l)joy={id:'kb',ox:-999,oy:-999,x:x/l,y:y/l};else if(joy&&joy.id=='kb')joy=null}
+addEventListener('keydown',e=>{if(!playing||/INPUT|SELECT/.test(e.target.tagName))return;
+ if(MOVE[e.code]){e.preventDefault();down.add(e.code);pcKeys()}
+ else if(e.code=='KeyX')overCancel=true;
+ else if(KEYS[e.code]){e.preventDefault();if(!e.repeat)press(KEYS[e.code])}});
+addEventListener('keyup',e=>{if(MOVE[e.code]){down.delete(e.code);pcKeys()}else if(KEYS[e.code])release(KEYS[e.code])});
+const reset=()=>{down.clear();pcKeys();for(const id of Object.values(KEYS))release(id)};
+addEventListener('blur',reset);
+const touch=o.onpointerdown;
+o.onpointerdown=e=>{if(e.pointerType!='mouse')return touch(e);
+ if(document.pointerLockElement!=o){if(playing){const p=o.requestPointerLock();if(p)p.catch(()=>{})}
+  const[x,y]=loc(e);look={id:e.pointerId,x,y};try{o.setPointerCapture(e.pointerId)}catch(_){}}};
+o.addEventListener('mousedown',e=>{if(document.pointerLockElement!=o)return;
+ if(e.button==0)press('use');if(e.button==2)press('skill')});
+addEventListener('mouseup',e=>{if(document.pointerLockElement!=o)return;
+ if(e.button==0)release('use');if(e.button==2)release('skill')});
+addEventListener('mousemove',e=>{if(document.pointerLockElement!=o)return;
+ cy-=e.movementX*.0025;cp=Math.max(.1,Math.min(.95,cp+e.movementY*.0016))});
+document.addEventListener('pointerlockchange',()=>{if(!document.pointerLockElement)reset()});
+setInterval(()=>{if(!playing&&document.pointerLockElement)document.exitPointerLock()},300);
+}
+</script>
+</body></html>
